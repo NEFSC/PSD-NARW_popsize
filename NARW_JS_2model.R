@@ -1,7 +1,7 @@
 # code for fitting Jolly Seber model to North Atlantic right whale sightings (1990-)
 
 # Load the data/inputs----
-Year.Max <- 2024
+Year.Max <- 2025
 #source("NARW_JS_1data.R")
 load(paste0("./data/NARW_JS_inputs_",Year.Max,".Rdata"))
 library(parallel)
@@ -22,6 +22,10 @@ whale.data$calves <- (calves %>% filter(Year %in% yrs) %>%
 inits$gamma <- c(0.25,rep(NA,whale.constants$n.occasions-2))
 inits$phi_calf <- 0.95
 
+# individual identified in sightings after data was transmitted
+whale.data$y[253,"2025"] <- 1
+whale.data$z[253,"2025"] <- 2
+
 # Create CSV of sighting histories
 obs <- whale.data$y[,-1]
 obs[obs==2] <- 0 #turn to 0/1s
@@ -31,7 +35,7 @@ write.csv(obs,paste0("./data/sightings_NARW_1990-",Year.Max,".csv"),row.names = 
 # Parameters monitored
 params <- c(
   #"phiaf","phiam","phi0", "phi1","phi2","phi3","phi4", 
-  "b0","b.age", "b.female","b.regime","a0","a.female",
+  "b0","b.age", "b.female","a0","a.female",
   #"pcap1", "pcap2", "psi",
   "pi.female", "phi_calf",           
   "sigma.phi", "sigma.p.i", "sigma.p.t",
@@ -71,8 +75,8 @@ run_MCMC_allcode <- function(info, whale.data, whale.constants, params,
   whaleConf <- configureMCMC(whale.model, print=F)
   
   whaleConf$addMonitors(params)
-  whaleConf$removeSamplers(c('a0','a.female','b0','b.female','b.regime','b.age'))
-  whaleConf$addSampler(target=c('a0','a.female','b0','b.female','b.regime','b.age'),type="AF_slice")
+  whaleConf$removeSamplers(c('a0','a.female','b0','b.female','b.age'))
+  whaleConf$addSampler(target=c('a0','a.female','b0','b.female','b.age'),type="AF_slice")
   
   print(Sys.time())
   

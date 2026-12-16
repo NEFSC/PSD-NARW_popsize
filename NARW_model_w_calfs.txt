@@ -11,7 +11,7 @@ whale.code.pop <- nimbleCode( {
   b0 ~ dlogis(0,1)             ### logit-scale intercept for survival (phi)
   b.female ~ dunif(-5, 5)
   b.age ~ dunif(-5, 5)
-  b.regime ~ dunif(-5, 5)
+  #b.regime ~ dunif(-5, 5)
   
   sigma.p.t ~ dunif(0, 10)       ###  prior sd of random year effect on p
   sigma.p.i ~ dunif(0, 10)       ###  prior sd of random individual effect on p
@@ -41,8 +41,7 @@ whale.code.pop <- nimbleCode( {
   for (i in 1:M) {
     Sex[i] ~ dbern(pi.female)
     for (t in 1:(n.occasions - 1)) {
-      logit(phi[i,t]) <- b0 + b.age * Age[i,t] + b.female * Sex[i] * Adult[i,t] + b.regime *
-        Regime[t] + epsilon.phi.t[t]
+      logit(phi[i,t]) <- b0 + b.age * Age[i,t] + b.female * Sex[i] * Adult[i,t] + epsilon.phi.t[t]
       logit(p[i,t]) <- a0 + a.female * (Sex[i]) + epsilon.p.t[t] + epsilon.p.i[i]
     } #t
   } #i
